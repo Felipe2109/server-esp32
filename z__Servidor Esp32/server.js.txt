@@ -1,0 +1,37 @@
+const express = require("express");
+const bodyParser = require("body-parser");
+const cors = require("cors");
+const { WebSocketServer } = require("ws");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(bodyParser.json());
+
+// 🔹 Rota simples para teste
+app.get("/", (req, res) => {
+  res.send("Servidor do Assistente Virtual rodando 🚀");
+});
+
+// 🔹 WebSocket (para o ESP32)
+const server = app.listen(PORT, () => {
+  console.log(`Servidor rodando na porta ${PORT}`);
+});
+
+const wss = new WebSocketServer({ server });
+
+wss.on("connection", (ws) => {
+  console.log("ESP32 conectado ✅");
+
+  ws.on("message", (message) => {
+    console.log("Mensagem recebida do ESP32:", message.toString());
+
+    // Simulação: responde sempre "Oi, eu sou seu assistente!"
+    ws.send("Oi, eu sou seu assistente e recebi sua mensagem!");
+  });
+
+  ws.on("close", () => {
+    console.log("ESP32 desconectado ❌");
+  });
+});
